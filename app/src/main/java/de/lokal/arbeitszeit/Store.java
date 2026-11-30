@@ -1,0 +1,15 @@
+package de.lokal.arbeitszeit;
+import android.content.*; import android.database.*; import android.database.sqlite.*; import java.util.*; import java.time.*;
+final class Store extends SQLiteOpenHelper {
+ static final class Entry { long id,a,b; int pause; String note; Entry(long i,long a,long b,int p,String n){id=i;this.a=a;this.b=b;pause=p;note=n;} }
+ Store(Context c){super(c,"zeiten.db",null,1);}
+ public void onCreate(SQLiteDatabase d){d.execSQL("CREATE TABLE times(id INTEGER PRIMARY KEY, a INTEGER NOT NULL, b INTEGER, pause INTEGER NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '')");d.execSQL("CREATE UNIQUE INDEX one_running ON times((b IS NULL)) WHERE b IS NULL");}
+ public void onUpgrade(SQLiteDatabase d,int a,int b){}
+ List<Entry> all(){List<Entry> out=new ArrayList<>();try(Cursor c=getReadableDatabase().rawQuery("SELECT id,a,b,pause,note FROM times ORDER BY a",null)){while(c.moveToNext())out.add(new Entry(c.getLong(0),c.getLong(1),c.isNull(2)?0:c.getLong(2),c.getInt(3),c.getString(4)));}return out;}
+ Entry running(){for(Entry e:all())if(e.b==0)return e;return null;}
+ String stamp(boolean start){SQLiteDatabase d=getWritableDatabase();d.beginTransaction();try{Entry r=running();long now=System.currentTimeMillis();if(start){if(r!=null)return "Arbeitszeit läuft bereits"; for(Entry e:all())if(e.b>now)return "Zukünftige oder laufende Einträge zuerst korrigieren"; ContentValues v=new ContentValues();v.put("a",now);d.insertOrThrow("times",null,v);}else{if(r==null)return "Keine laufende Arbeitszeit";if(now<=r.a)return "Ende muss nach Beginn liegen";ContentValues v=new ContentValues();v.put("b",now);d.update("times",v,"id=?",new String[]{""+r.id});}d.setTransactionSuccessful();return start?"Arbeitsbeginn gespeichert":"Arbeitsende gespeichert";}finally{d.endTransaction();}}
+ void save(long id,long a,long b,int pause,String note){if(a<0||b<0||(a==0&&b==0)||pause<0||((a==0||b==0)?pause!=0:b<=a||pause*60000L>b-a))throw new IllegalArgumentException("Zeiten oder Pause ungültig");SQLiteDatabase d=getWritableDatabase();d.beginTransaction();try{for(Entry e:all())if(e.id!=id&&a>0&&e.a>0&&a<(e.b==0?Long.MAX_VALUE:e.b)&&(b==0?Long.MAX_VALUE:b)>e.a)throw new IllegalArgumentException("Zeiten überschneiden sich");ContentValues v=new ContentValues();v.put("a",a);if(b==0)v.putNull("b");else v.put("b",b);v.put("pause",pause);v.put("note",note);if(id==0)d.insertOrThrow("times",null,v);else d.update("times",v,"id=?",new String[]{""+id});d.setTransactionSuccessful();}finally{d.endTransaction();}}
+ void delete(long id){getWritableDatabase().delete("times","id=?",new String[]{""+id});}
+ static long midnight(LocalDate d){return d.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();}
+ static long dayMillis(Entry e,LocalDate day,long now){if(e.a==0)return 0;long end=e.b==0?now:e.b;long span=end-e.a;if(span<=0)return 0;long overlap=Math.max(0,Math.min(end,midnight(day.plusDays(1)))-Math.max(e.a,midnight(day)));return Math.round(overlap*(1-Math.min(1,e.pause*60000.0/span)));}
+}

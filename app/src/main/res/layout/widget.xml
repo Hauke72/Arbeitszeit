@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="8dp" android:background="#F1F5F3">
+<TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Arbeitszeit" android:textColor="#15352E" android:textSize="14sp" android:gravity="center" android:padding="4dp"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+<Button android:id="@+id/start" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:text="▶ BEGINN" android:textColor="#FFFFFF" android:backgroundTint="#146C58"/>
+<Button android:id="@+id/stop" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:text="■ ENDE" android:textColor="#FFFFFF" android:backgroundTint="#A43232"/>
+</LinearLayout></LinearLayout>

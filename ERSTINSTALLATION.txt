@@ -1,0 +1,18 @@
+ARBEITSZEIT – Testversion 1.2
+
+1. Auf github.com anmelden und ein PRIVATES Repository Arbeitszeit anlegen.
+2. ZIP entpacken; Inhalt des Ordners ArbeitszeitAndroid inklusive .github hochladen (Git oder GitHub Desktop verwenden, damit versteckte Ordner mitkommen).
+3. Einmalig auf Windows mit installiertem Java JDK einen eigenen Signaturschlüssel erzeugen (PowerShell):
+   keytool -genkeypair -v -keystore arbeitszeit.jks -storetype PKCS12 -alias arbeitszeit -keyalg RSA -keysize 2048 -validity 10000
+   Passwort sicher aufbewahren. Keystore niemals ins Repository hochladen.
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path .\arbeitszeit.jks).Path)) | Set-Clipboard
+4. GitHub Repository > Settings > Secrets and variables > Actions > New repository secret:
+   ANDROID_KEYSTORE_B64 = Zwischenablage
+   ANDROID_STORE_PASSWORD = Keystore-Passwort
+   ANDROID_KEY_PASSWORD = gleiches Passwort bei PKCS12
+5. Actions > Android APK > Run workflow. Bei Erfolg Artifact Arbeitszeit-APK herunterladen, entpacken und Arbeitszeit.apk aufs Handy übertragen. Installation aus dieser Quelle erlauben.
+6. Widget auf Startbildschirm hinzufügen. Erst mit Testdaten ausprobieren.
+
+Spätere Updates: versionCode erhöhen, dieselben Secrets und dieselbe applicationId verwenden, APK darüber installieren, nicht deinstallieren. Keystore separat sicher aufbewahren.
+
+Testumfang: Beginn/Ende, manuelle Einzelzeiten und offene Einträge, Tagesnettozeit, Kalender, Soll 41 h/Woche, SH Feiertage, fortlaufender Saldo, CSV und JSON-Sicherung. Tagesgesamtzeit ersetzt Einzelzeiten nur in der Auswertung; Einzelzeiten bleiben vorhanden. Kontobeginn standardmäßig erster Tag des Installationsmonats. Sollzeitänderungen wirken aktuell rückwirkend. Gleitender Pausenabzug ab 6:00, 12:30, 19:00 Anwesenheit; tatsächliche Pausen und Lücken werden angerechnet. Keine Netzwerkberechtigung. XLSX, historische Sollzeitprofile, separate Wochen-/Jahresansicht sowie vollständige UI-Übereinstimmung mit Prototyp noch offen. Keine APK in dieser ZIP; Build und Gerätetest nicht durchgeführt.
