@@ -47,18 +47,18 @@ public class MainActivity extends Activity {
     Handler handler = new Handler();
     TextView running;
 
-    static final int GREEN = 0xff2a9d8f;
-    static final int GREEN_DARK = 0xff216b63;
-    static final int RED = 0xffd96c6c;
-    static final int BG_LIGHT = 0xfff8fbfa;
+    static final int GREEN = 0xff8deeee;
+    static final int GREEN_DARK = 0xff8deeee;
+    static final int RED = 0xfff3dada;
+    static final int BG_LIGHT = 0xfff4fafa;
     static final int CARD_LIGHT = 0xffffffff;
-    static final int TEXT_LIGHT = 0xff1b3a34;
-    static final int MUTED_LIGHT = 0xff5f746d;
-    static final int CAL_FREE = 0xffeef4f2;
-    static final int CAL_GOOD = 0xffcfeee9;
+    static final int TEXT_LIGHT = 0xff2f4f4f;
+    static final int MUTED_LIGHT = 0xff456e6e;
+    static final int CAL_FREE = 0xffeef4f4;
+    static final int CAL_GOOD = 0xffc5eeee;
     static final int CAL_LOW = 0xfffff1d6;
-    static final int CAL_SELECTED = 0xffa7e4dd;
-    static final int TILE_BG = 0xffe8f5f2;
+    static final int CAL_SELECTED = 0xff79cdcd;
+    static final int TILE_BG = 0xffddf5f5;
     static final int BG_DARK = 0xff18231f;
     static final int CARD_DARK = 0xff22302b;
     static final int TEXT_DARK = 0xffeef5f2;
@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
     };
 
     boolean dark() {
-        return (getResources().getConfiguration().uiMode & 48) == 32;
+        return false; // App uses its own fixed light appearance.
     }
 
     int dp(int n) {
@@ -160,7 +160,7 @@ public class MainActivity extends Activity {
 
     LinearLayout card(LinearLayout parent) {
         LinearLayout l = col();
-        l.setBackground(rounded(cardColor(), dark() ? 0xff334640 : 0xffd7e6e1));
+        l.setBackground(rounded(cardColor(), dark() ? 0xff334640 : 0xffd4e7e7));
         l.setPadding(dp(14), dp(14), dp(14), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.setMargins(0, 0, 0, dp(12));
@@ -191,8 +191,15 @@ public class MainActivity extends Activity {
         b.setTextSize(16);
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setOnClickListener(v -> r.run());
-        b.setTextColor(color != 0 ? Color.WHITE : textColor());
-        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(color != 0 ? color : (dark() ? 0xff324540 : 0xffe8f2ef)));
+        b.setTextColor(color == RED ? 0xff733e3e : TEXT_LIGHT);
+        if (color == GREEN_DARK || color == RED) {
+            b.setBackgroundTintList(null);
+            android.content.res.ColorStateList ripple = android.content.res.ColorStateList.valueOf(0x22000000);
+            b.setBackground(new android.graphics.drawable.RippleDrawable(ripple, rounded(color), rounded(Color.WHITE)));
+            b.setStateListAnimator(null);
+        } else {
+            b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(color != 0 ? color : 0xffddf5f5));
+        }
         LinearLayout.LayoutParams lp = weight ? new LinearLayout.LayoutParams(0, dp(56), 1) : new LinearLayout.LayoutParams(-1, -2);
         if (!weight) lp.setMargins(0, 0, 0, dp(8));
         p.addView(b, lp);
@@ -219,7 +226,7 @@ public class MainActivity extends Activity {
 
     void statCard(LinearLayout parent, String label, String value) {
         LinearLayout c = col();
-        c.setBackground(rounded(dark() ? 0xff273631 : 0xfff6fbf9, dark() ? 0xff334640 : 0xffd7e6e1));
+        c.setBackground(rounded(dark() ? 0xff273631 : 0xffffffff, dark() ? 0xff334640 : 0xffd4e7e7));
         c.setPadding(dp(12), dp(12), dp(12), dp(12));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
         lp.setMargins(dp(4), 0, dp(4), 0);
@@ -339,7 +346,7 @@ public class MainActivity extends Activity {
 
         TextView title = text(root, "Meine Arbeitszeit", 28);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        muted(root, "Lokale Speicherung · freundlicheres Design · Version 1.3 Test", 13);
+        muted(root, "Lokale Speicherung · Version 1.5", 13);
 
         LinearLayout status = card(root);
         running = text(status, "", 16);
@@ -462,7 +469,7 @@ public class MainActivity extends Activity {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE);
             startActivityForResult(i, 3);
         }, false, 0);
-        muted(root, "Widget kleiner · Icon ohne weißen Rand · Daten nur lokal auf dem Handy", 12);
+        muted(root, "Daten nur lokal auf dem Handy", 12);
     }
 
     void backupDialog() {
@@ -499,7 +506,7 @@ public class MainActivity extends Activity {
         e.setText(value);
         e.setTextColor(textColor());
         e.setHintTextColor(mutedColor());
-        e.setBackground(rounded(dark() ? 0xff263833 : 0xffffffff, dark() ? 0xff3b4e48 : 0xffcedfd9));
+        e.setBackground(rounded(dark() ? 0xff263833 : 0xffffffff, dark() ? 0xff3b4e48 : 0xffc8dddd));
         e.setPadding(dp(12), dp(10), dp(12), dp(10));
         if (num) e.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);

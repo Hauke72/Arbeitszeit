@@ -3,14 +3,14 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="6dp"
-    android:background="#F7FBFA">
+    android:background="#F4FAFA">
 
     <TextView
         android:id="@+id/status"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Nicht eingestempelt"
-        android:textColor="#173A34"
+        android:textColor="#2F4F4F"
         android:textSize="11sp"
         android:textStyle="bold"
         android:gravity="center"
@@ -23,7 +23,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <Button
+        <TextView
             android:id="@+id/start"
             android:layout_width="0dp"
             android:layout_height="42dp"
@@ -32,10 +32,10 @@
             android:textAllCaps="false"
             android:textStyle="bold"
             android:textSize="13sp"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#2A9D8F" />
+            android:textColor="#2F4F4F"
+            android:gravity="center" android:layout_marginEnd="3dp" android:background="@drawable/stamp_start" />
 
-        <Button
+        <TextView
             android:id="@+id/stop"
             android:layout_width="0dp"
             android:layout_height="42dp"
@@ -44,7 +44,7 @@
             android:textAllCaps="false"
             android:textStyle="bold"
             android:textSize="13sp"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#D96C6C" />
+            android:textColor="#733E3E"
+            android:gravity="center" android:layout_marginStart="3dp" android:background="@drawable/stamp_stop" />
     </LinearLayout>
 </LinearLayout>
